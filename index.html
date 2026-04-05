@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>The Enchanted Educator</title>
+    
+    <!-- PWA Magic: Makes it feel like a real app on her phone -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Enchanted">
+    <link rel="apple-touch-icon" href="icon.png">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Quicksand:wght@300;500;700&display=swap');
+
+        :root {
+            --beast-blue: #0d1b3e;
+            --belle-gold: #e3c567;
+            --rose-red: #c41e3a;
+            --parchment: #fffdfa;
+            --card-bg: #ffffff;
+            --text-main: #0d1b3e;
+            --text-muted: #64748b;
+        }
+
+        .theme-dark {
+            --beast-blue: #081126;
+            --belle-gold: #c5a854;
+            --rose-red: #e11d48;
+            --parchment: #0d1b3e;
+            --card-bg: #16264d;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: var(--beast-blue);
+            color: var(--text-main);
+            margin: 0;
+            padding-bottom: 80px;
+            transition: background-color 0.3s ease;
+            overflow-x: hidden;
+        }
+
+        .serif { font-family: 'Cinzel', serif; }
+
+        .app-container {
+            max-width: 500px;
+            margin: 0 auto;
+            min-height: 100vh;
+            background: var(--parchment);
+            position: relative;
+            box-shadow: 0 0 50px rgba(0,0,0,0.5);
+            transition: background 0.3s ease;
+        }
+
+        .header {
+            background: var(--beast-blue);
+            color: var(--belle-gold);
+            padding: 25px 20px;
+            text-align: center;
+            border-bottom: 3px solid var(--belle-gold);
+            position: relative;
+        }
+
+        .nav-bar {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            max-width: 500px;
+            background: var(--card-bg);
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0;
+            border-top: 1px solid rgba(0,0,0,0.1);
+            z-index: 100;
+        }
+
+        .nav-item {
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: 0.3s;
+        }
+
+        .nav-item.active { color: var(--rose-red); transform: translateY(-3px); }
+        .nav-text { font-size: 9px; text-transform: uppercase; font-weight: bold; margin-top: 4px; }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 18px;
+            margin: 10px 15px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            border-left: 6px solid var(--belle-gold);
+            color: var(--text-main);
+        }
+
+        .view { display: none; }
+        .view.active { display: block; animation: slideUp 0.3s ease-out; }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(8, 17, 38, 0.95);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+        .modal.active { display: flex; }
+
+        .fab {
+            position: fixed;
+            bottom: 85px;
+            right: 20px;
+            background: var(--rose-red);
+            color: white;
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 20px rgba(196, 30, 58, 0.4);
+            z-index: 99;
+        }
+
+        .settings-input {
+            border-bottom: 2px solid var(--belle-gold) !important;
+            border-radius: 0 !important;
+            background: transparent !important;
+            text-align: center;
+            font-family: 'Cinzel', serif;
+            color: var(--text-main);
+        }
+
+        .tag-btn {
+            background: rgba(227, 197, 103, 0.1);
+            border: 1px solid var(--belle-gold);
+            color: var(--belle-gold);
+            padding: 4px 12px;
+            border-radius: 99px;
+            font-size: 10px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .toggle-container {
+            display: flex;
+            background: rgba(0,0,0,0.05);
+            padding: 4px;
+            border-radius: 12px;
+            gap: 4px;
+        }
+        .toggle-opt {
+            flex: 1;
+            padding: 8px;
+            text-align: center;
+            font-size: 10px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .toggle-opt.active {
+            background: var(--beast-blue);
+            color: var(--belle-gold);
+        }
+
+        .avatar-mirror {
+            width: 60px;
+            height: 60px;
+            border-radius: 20px;
+            border: 2px solid var(--belle-gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        #toast {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--beast-blue);
+            color: var(--belle-gold);
+            padding: 10px 20px;
+            border-radius: 99px;
+            font-size: 11px;
+            font-weight: bold;
+            text-transform: uppercase;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+            z-index: 1001;
+        }
+    </style>
+</head>
+<body>
+
+<div id="loading" class="fixed inset-0 bg-[#0d1b3e] flex flex-col items-center justify-center z-[2000]">
+    <i class="fa fa-wand-magic-sparkles text-4xl text-belle-gold animate-pulse"></i>
+    <p class="serif text-white mt-4 tracking-widest uppercase text-xs">Entering the Castle...</p>
+</div>
+
+<div class="app-container">
+    <!-- Header -->
+    <div class="header">
+        <button id="backBtn" onclick="showWing()" class="absolute left-5 top-1/2 -translate-y-1/2 text-belle-gold hidden">
+            <i class="fa fa-chevron-left text-lg"></i>
+        </button>
+        <h1 id="viewTitle" class="serif text-2xl tracking-[0.2em] mb-1">The West Wing</h1>
+        <p id="viewSubtitle" class="text-[10px] uppercase font-bold tracking-widest opacity-80">Resident Directory</p>
+        <button id="settingsBtn" onclick="showSettings()" class="absolute right-5 top-1/2 -translate-y-1/2 text-belle-gold">
+            <i class="fa fa-cog text-lg"></i>
+        </button>
+    </div>
+
+    <!-- Views -->
+    <div id="students" class="view active">
+        <div id="student-list" class="p-2 pt-4 space-y-1"></div>
+        <div class="fab" onclick="openModal('studentModal')"><i class="fa fa-plus"></i></div>
+    </div>
+
+    <div id="travelView" class="view">
+        <div class="p-4">
+            <div class="flex justify-between items-center px-4 mb-4">
+                <h2 class="serif text-lg">Mileage Log</h2>
+                <div class="text-right">
+                    <p class="text-[8px] uppercase font-bold opacity-50 text-slate-400">Total YTD</p>
+                    <p id="totalMiles" class="text-xl font-bold text-green-600">0.0</p>
+                </div>
+            </div>
+            <div id="travel-list" class="space-y-3 pb-20"></div>
+        </div>
+        <div class="fab !bg-green-600" onclick="openModal('travelModal')"><i class="fa fa-car"></i></div>
+    </div>
+
+    <div id="obsView" class="view">
+        <div id="obs-list" class="p-4 space-y-4 pb-20"></div>
+        <div class="fab" onclick="openObsModal()"><i class="fa fa-feather-pointed"></i></div>
+    </div>
+
+    <div id="settingsView" class="view">
+        <div class="p-6 space-y-8 pb-24">
+            <section class="text-center">
+                <p class="text-[10px] uppercase font-bold text-slate-400 tracking-widest mb-2">Teacher Name</p>
+                <input type="text" id="userNameInput" placeholder="Belle" class="settings-input w-full text-xl p-2">
+            </section>
+            <section>
+                <p class="text-[10px] uppercase font-bold text-slate-400 tracking-widest mb-3">Atmosphere</p>
+                <div class="toggle-container">
+                    <div id="theme-light" onclick="setTheme('light')" class="toggle-opt active">Village (Light)</div>
+                    <div id="theme-dark" onclick="setTheme('dark')" class="toggle-opt">West Wing (Dark)</div>
+                </div>
+            </section>
+            <section>
+                <p class="text-[10px] uppercase font-bold text-slate-400 tracking-widest mb-3">Magic Word Tags</p>
+                <div class="grid grid-cols-2 gap-3">
+                    <input type="text" id="tag1" placeholder="Tag 1" class="border rounded-xl p-2 text-xs bg-transparent">
+                    <input type="text" id="tag2" placeholder="Tag 2" class="border rounded-xl p-2 text-xs bg-transparent">
+                    <input type="text" id="tag3" placeholder="Tag 3" class="border rounded-xl p-2 text-xs bg-transparent">
+                    <input type="text" id="tag4" placeholder="Tag 4" class="border rounded-xl p-2 text-xs bg-transparent">
+                </div>
+            </section>
+            <button onclick="saveAllSettings()" class="w-full bg-blue-900 text-white py-4 rounded-full serif text-sm shadow-xl">
+                Save Enchantments
+            </button>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="nav-bar">
+        <div id="nav-wing" class="nav-item active" onclick="showWing()">
+            <i class="fa fa-compass"></i>
+            <span class="nav-text">Wing</span>
+        </div>
+        <div id="nav-travel" class="nav-item" onclick="showTravel()">
+            <i class="fa fa-map"></i>
+            <span class="nav-text">Travel</span>
+        </div>
+    </div>
+</div>
+
+<!-- Modals -->
+<div id="studentModal" class="modal">
+    <div class="bg-white p-6 rounded-3xl w-full max-w-xs text-center shadow-2xl">
+        <h3 class="serif text-xl mb-4">New Resident</h3>
+        <input id="stuName" type="text" class="w-full border-2 p-3 rounded-xl mb-4 outline-none focus:border-amber-400" placeholder="Student Name">
+        <button onclick="saveStudent()" class="w-full bg-rose-600 text-white py-3 rounded-full font-bold uppercase text-xs">Welcome</button>
+        <button onclick="closeModal('studentModal')" class="mt-4 text-slate-400 text-[10px] uppercase font-bold">Close</button>
+    </div>
+</div>
+
+<div id="travelModal" class="modal">
+    <div class="bg-white p-6 rounded-3xl w-full max-w-xs shadow-2xl">
+        <h3 class="serif text-xl mb-4 text-center">Carriage Log</h3>
+        <input id="travelDest" type="text" class="w-full border-2 p-3 rounded-xl mb-2 outline-none" placeholder="Destination">
+        <input id="travelMiles" type="number" step="0.1" class="w-full border-2 p-3 rounded-xl mb-4 outline-none" placeholder="Miles">
+        <button onclick="saveTravel()" class="w-full bg-green-600 text-white py-3 rounded-full font-bold uppercase text-xs">Log Trip</button>
+    </div>
+</div>
+
+<div id="obsModal" class="modal">
+    <div class="bg-white p-6 rounded-3xl w-full max-w-xs shadow-2xl">
+        <h3 class="serif text-xl mb-1 text-center" id="obsTargetName">Entry</h3>
+        <div id="quickTags" class="flex flex-wrap gap-1 mb-4 justify-center"></div>
+        <textarea id="obsText" class="w-full border-2 p-4 h-32 mb-4 rounded-2xl outline-none focus:border-blue-400" placeholder="Notes..."></textarea>
+        <button onclick="saveObservation()" class="w-full bg-blue-900 text-white py-3 rounded-full font-bold uppercase text-xs">Record Note</button>
+    </div>
+</div>
+
+<div id="toast">Magic!</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, query, addDoc, onSnapshot, serverTimestamp, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+//Firebase configuration
+const firebaseConfig = {
+  apiKey: "AIzaSyDDMaOP1XHa1fAEEmAQkXEPbeB5Hf19POM",
+  authDomain: "enchanted-educator.firebaseapp.com",
+  projectId: "enchanted-educator",
+  storageBucket: "enchanted-educator.firebasestorage.app",
+  messagingSenderId: "201165708415",
+  appId: "1:201165708415:web:0526940fa5dee0e5f4334a"
+};
+
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const appId = 'production';
+
+    let currentUser = null;
+    let currentStudent = null;
+    let appSettings = { userName: 'Belle', theme: 'light', tags: ['Sensory Break', 'AAC Used', 'Peer Success', 'Independent'] };
+
+    const getUserColl = (n) => collection(db, 'artifacts', appId, 'users', currentUser.uid, n);
+    const getUserDoc = (c, id) => doc(db, 'artifacts', appId, 'users', currentUser.uid, c, id);
+
+    async function init() {
+        try {
+            await signInAnonymously(auth);
+            onAuthStateChanged(auth, async (user) => {
+                if (user) {
+                    currentUser = user;
+                    const snap = await getDoc(getUserDoc('settings', 'profile'));
+                    if (snap.exists()) appSettings = { ...appSettings, ...snap.data() };
+                    applyUI();
+                    document.getElementById('loading').style.display = 'none';
+                    listenStudents();
+                    listenTravel();
+                }
+            });
+        } catch (e) { 
+            console.error(e);
+            document.getElementById('loading').innerHTML = '<p class="text-white">Connection Failed</p>';
+        }
+    }
+
+    function applyUI() {
+        setTheme(appSettings.theme);
+        document.getElementById('userNameInput').value = appSettings.userName;
+        document.getElementById('viewTitle').innerText = `${appSettings.userName}'s West Wing`;
+        appSettings.tags.forEach((t, i) => {
+            const el = document.getElementById(`tag${i+1}`);
+            if (el) el.value = t;
+        });
+        const qContainer = document.getElementById('quickTags');
+        qContainer.innerHTML = '';
+        appSettings.tags.forEach(t => {
+            if(!t) return;
+            const b = document.createElement('button');
+            b.className = 'tag-btn';
+            b.innerText = t;
+            b.onclick = () => document.getElementById('obsText').value += (document.getElementById('obsText').value ? ' ' : '') + t;
+            qContainer.appendChild(b);
+        });
+    }
+
+    window.setTheme = (m) => {
+        appSettings.theme = m;
+        document.body.className = m === 'dark' ? 'theme-dark' : 'theme-light';
+        document.getElementById('theme-light').classList.toggle('active', m === 'light');
+        document.getElementById('theme-dark').classList.toggle('active', m === 'dark');
+    };
+
+    window.saveAllSettings = async () => {
+        appSettings.userName = document.getElementById('userNameInput').value.trim() || 'Belle';
+        appSettings.tags = [
+            document.getElementById('tag1').value.trim(),
+            document.getElementById('tag2').value.trim(),
+            document.getElementById('tag3').value.trim(),
+            document.getElementById('tag4').value.trim()
+        ];
+        await setDoc(getUserDoc('settings', 'profile'), appSettings);
+        applyUI();
+        showToast("Settings Saved");
+        showWing();
+    };
+
+    window.showWing = () => {
+        switchView('students');
+        document.getElementById('viewTitle').innerText = `${appSettings.userName}'s West Wing`;
+        document.getElementById('viewSubtitle').innerText = "Resident Directory";
+        document.getElementById('backBtn').classList.add('hidden');
+        document.getElementById('settingsBtn').classList.remove('hidden');
+        updateNav('nav-wing');
+    };
+
+    window.showTravel = () => {
+        switchView('travelView');
+        document.getElementById('viewTitle').innerText = "Carriage House";
+        document.getElementById('viewSubtitle').innerText = "Travel Logs";
+        document.getElementById('backBtn').classList.add('hidden');
+        document.getElementById('settingsBtn').classList.remove('hidden');
+        updateNav('nav-travel');
+    };
+
+    window.showSettings = () => {
+        switchView('settingsView');
+        document.getElementById('viewTitle').innerText = "Castle Settings";
+        document.getElementById('viewSubtitle').innerText = "Preferences";
+        document.getElementById('backBtn').classList.remove('hidden');
+        document.getElementById('settingsBtn').classList.add('hidden');
+    };
+
+    function listenStudents() {
+        onSnapshot(query(getUserColl('students')), s => {
+            const l = document.getElementById('student-list'); l.innerHTML = '';
+            s.forEach(d => {
+                const data = d.data();
+                const div = document.createElement('div');
+                div.className = 'card flex items-center gap-4 active:scale-95 transition-transform';
+                div.onclick = () => { currentStudent = {id: d.id, name: data.name}; switchView('obsView'); listenObs(d.id); document.getElementById('viewTitle').innerText = data.name; document.getElementById('backBtn').classList.remove('hidden'); };
+                div.innerHTML = `<div class="avatar-mirror">👤</div><div class="flex-1 font-bold">${data.name}</div><i class="fa fa-chevron-right opacity-20"></i>`;
+                l.appendChild(div);
+            });
+        });
+    }
+
+    function listenTravel() {
+        onSnapshot(query(getUserColl('travel')), s => {
+            const l = document.getElementById('travel-list'); l.innerHTML = '';
+            let total = 0;
+            s.forEach(d => {
+                const data = d.data();
+                total += parseFloat(data.miles || 0);
+                const div = document.createElement('div');
+                div.className = 'card flex justify-between items-center';
+                div.innerHTML = `<div><p class="text-[9px] uppercase font-bold opacity-30">${data.createdAt?.toDate().toLocaleDateString() || 'Today'}</p><h4 class="font-bold">${data.destination}</h4></div><div class="text-green-600 font-bold">${data.miles} mi</div>`;
+                l.prepend(div);
+            });
+            document.getElementById('totalMiles').innerText = total.toFixed(1);
+        });
+    }
+
+    function listenObs(sid) {
+        onSnapshot(query(getUserColl('observations')), s => {
+            const l = document.getElementById('obs-list'); l.innerHTML = '';
+            s.docs.filter(d => d.data().studentId === sid).forEach(d => {
+                const data = d.data();
+                const div = document.createElement('div');
+                div.className = 'card m-0 mb-4';
+                div.innerHTML = `<p class="text-[9px] font-bold opacity-30 mb-2">${data.createdAt?.toDate().toLocaleDateString() || 'Today'}</p><p class="text-sm">${data.text}</p>`;
+                l.prepend(div);
+            });
+        });
+    }
+
+    window.saveStudent = async () => { 
+        const n = document.getElementById('stuName').value.trim();
+        if(n) { await addDoc(getUserColl('students'), { name: n, createdAt: serverTimestamp() }); closeModal('studentModal'); document.getElementById('stuName').value = ''; }
+    };
+    window.saveTravel = async () => {
+        const d = document.getElementById('travelDest').value.trim();
+        const m = document.getElementById('travelMiles').value;
+        if(d && m) { await addDoc(getUserColl('travel'), { destination: d, miles: parseFloat(m), createdAt: serverTimestamp() }); closeModal('travelModal'); }
+    };
+    window.saveObservation = async () => {
+        const t = document.getElementById('obsText').value.trim();
+        if(t && currentStudent) { await addDoc(getUserColl('observations'), { text: t, studentId: currentStudent.id, createdAt: serverTimestamp() }); closeModal('obsModal'); document.getElementById('obsText').value = ''; }
+    };
+
+    window.switchView = (id) => { document.querySelectorAll('.view').forEach(v => v.classList.remove('active')); document.getElementById(id).classList.add('active'); };
+    window.updateNav = (id) => { document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active')); document.getElementById(id).classList.add('active'); };
+    window.openModal = (id) => document.getElementById(id).classList.add('active');
+    window.closeModal = (id) => document.getElementById(id).classList.remove('active');
+    window.openObsModal = () => { document.getElementById('obsTargetName').innerText = currentStudent.name; openModal('obsModal'); };
+    window.showToast = (m) => { const t = document.getElementById('toast'); t.innerText = m; t.style.opacity = '1'; setTimeout(() => t.style.opacity = '0', 2000); };
+
+    init();
+</script>
+</body>
+</html>
